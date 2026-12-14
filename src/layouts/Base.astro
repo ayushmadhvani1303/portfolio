@@ -31,12 +31,14 @@ const person = {
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://api.fontshare.com" />
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=erode@300,400&f[]=switzer@400,500&display=swap" />
+    <link rel="preload" as="style" href="https://api.fontshare.com/v2/css?f[]=erode@300,400&f[]=switzer@400,500&display=swap" />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=erode@300,400&f[]=switzer@400,500&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=erode@300,400&f[]=switzer@400,500&display=swap" /></noscript>
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <link rel="preload" href="/models/bottle.glb" as="fetch" crossorigin="anonymous" />
     <script is:inline>
       (function(){var d=document.documentElement;d.classList.add('js');
-      try{var c=document.createElement('canvas');if((c.getContext('webgl2')||c.getContext('webgl'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('gl');}catch(e){}})();
+      try{var c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl'),x=g&&g.getExtension('WEBGL_debug_renderer_info'),r=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)):'';if(g&&!/swiftshader|llvmpipe|software/i.test(r)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('gl');}catch(e){}})();
     </script>
     <ClientRouter fallback="swap" />
   </head>

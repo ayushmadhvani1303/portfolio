@@ -7,12 +7,7 @@ import { webMaterial } from './materials';
 export const isLowPower = () =>
   window.matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4 || Math.min(innerWidth, innerHeight) < 600;
 
-export function webglAvailable() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch { return false; }
-}
+export { webglAvailable } from './detect';
 
 export function makeRenderer(canvas: HTMLCanvasElement, low: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true, powerPreference: 'high-performance' });

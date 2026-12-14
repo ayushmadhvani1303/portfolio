@@ -5,7 +5,7 @@ import { SplitText } from 'gsap/SplitText';
 import { initCursor, initMagnetic } from './ui/cursor';
 import { initPlayers } from './ui/player';
 import { initForm } from './ui/form';
-import { webglAvailable } from './gl/core';
+import { webglAvailable } from './gl/detect';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

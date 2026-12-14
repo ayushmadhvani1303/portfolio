@@ -13,7 +13,7 @@ import { site } from '../lib/site';
       <form class="form" action="https://api.web3forms.com/submit" method="POST" data-form>
         <input type="hidden" name="access_key" value="WEB3FORMS_KEY" />
         <input type="hidden" name="subject" value="New message from ayushmadhvani.pages.dev" />
-        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" />
+        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this empty" />
         <label class="field"><span>Your name</span><input name="name" required autocomplete="name" /></label>
         <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
         <label class="field field--wide"><span>About the project</span><textarea name="message" rows="4" required></textarea></label>

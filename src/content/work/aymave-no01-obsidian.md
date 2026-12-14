@@ -12,8 +12,8 @@ coverAlt: "AYMAVÈ Nº01 Obsidian perfume bottle on a black plinth, lit from abo
 detail: "../../assets/work/aymave-no01-obsidian/macro-label.jpg"
 detailAlt: "Macro of the AYMAVÈ label through smoked glass"
 gallery:
-  - { src: "../../assets/work/aymave-no01-obsidian/low-angle.jpg", alt: "Low angle hero of the Obsidian bottle on its plinth", caption: "Low angle hero", size: "tall" }
-  - { src: "../../assets/work/aymave-no01-obsidian/macro-cap.jpg", alt: "Macro of the faceted black cap and gold collar", caption: "Macro, cap and collar", size: "tall" }
+  - { src: "../../assets/work/aymave-no01-obsidian/low-angle.jpg", alt: "Low angle hero of the Obsidian bottle on its plinth", caption: "Low angle hero", size: "half" }
+  - { src: "../../assets/work/aymave-no01-obsidian/macro-cap.jpg", alt: "Macro of the faceted black cap and gold collar", caption: "Macro, cap and collar", size: "half" }
   - { src: "../../assets/work/aymave-no01-obsidian/macro-label.jpg", alt: "Macro of the label lettering through the glass", caption: "Macro, label", size: "wide" }
   - { src: "../../assets/work/aymave-no01-obsidian/side-profile.jpg", alt: "Side profile of the bottle showing glass thickness", caption: "Side profile", size: "half" }
   - { src: "../../assets/work/aymave-no01-obsidian/three-quarter-left.jpg", alt: "Three-quarter view of the bottle", caption: "Three-quarter", size: "half" }

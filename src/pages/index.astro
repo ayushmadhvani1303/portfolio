@@ -1,0 +1,120 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
+import { site } from '../lib/site';
+import heroImg from '../assets/work/aymave-no01-obsidian/hero-front.jpg';
+import reelPoster from '../assets/work/aymave-no01-obsidian/low-angle.jpg';
+
+const work = (await getCollection('work')).filter((p) => p.data.featured).sort((a, b) => a.data.order - b.data.order);
+const hero = await getImage({ src: heroImg, width: 1400, format: 'webp', quality: 82 });
+const poster = await getImage({ src: reelPoster, width: 720, format: 'webp' });
+
+const services = [
+  { name: 'Product stills', line: 'Hero, angle and macro shots for launches, e-commerce and print.', href: '/work/aymave-no01-obsidian' },
+  { name: 'Product films', line: 'Short vertical and widescreen films for reels and ads, edited to sound.', href: '/work/dune' },
+  { name: 'Jewellery and cosmetics', line: 'Metal, stone and glass, lit to read at macro distance.', href: '/work/dune' },
+  { name: 'Interiors', line: 'Room-scale visualization with real materials and night or day light.', href: '/work/penthouse' },
+  { name: 'Brand marks', line: 'Wordmarks, monograms and seals that live on the product itself.', href: '/work/aymave-no01-obsidian' },
+];
+---
+<Base>
+  <Nav />
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title" data-light>
+      <div class="hero__stage">
+        <img class="hero__img hero__img--dim" src={hero.src} width="1400" height="1750" alt="" fetchpriority="high" decoding="async" />
+        <img class="hero__img hero__img--lit" src={hero.src} width="1400" height="1750" alt="AYMAVÈ Nº01 Obsidian perfume bottle on a black plinth, a 3D render by Ayush Madhvani" decoding="async" />
+      </div>
+      <div class="container hero__text">
+        <h1 id="hero-title" class="hero__name">Ayush Madhvani</h1>
+        <div class="hero__row">
+          <p class="hero__lead">Product CGI for fragrance, jewellery, footwear and interiors, from Mumbai.</p>
+          <div class="hero__actions">
+            <a class="btn btn--solid" href="#work">See the work</a>
+            <a class="btn" href={`mailto:${site.email}`}>Email me</a>
+          </div>
+        </div>
+        <p class="hero__hint" aria-hidden="true">Move the cursor to light the bottle.</p>
+      </div>
+    </section>
+
+    <section id="work" class="work" aria-labelledby="work-title">
+      <div class="container">
+        <h2 id="work-title" class="section-title">Selected work</h2>
+      </div>
+      {work.map((p, i) => (
+        <article class={`frame ${i % 2 ? 'frame--flip' : ''} ${p.data.detail ? '' : 'frame--single'}`}>
+          <div class="container frame__grid">
+            <a class="frame__cover" href={`/work/${p.id}`} aria-label={`Open ${p.data.title}`} data-reveal>
+              <Image src={p.data.cover} alt={p.data.coverAlt} widths={[640, 960, 1400]} sizes="(min-width: 60rem) 60vw, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+            </a>
+            {p.data.detail && (
+              <div class="frame__detail" data-reveal>
+                <Image src={p.data.detail} alt={p.data.detailAlt ?? ''} widths={[480, 800]} sizes="(min-width: 60rem) 28vw, 60vw" loading="lazy" />
+              </div>
+            )}
+            <div class="frame__text">
+              <h3 class="frame__title"><a href={`/work/${p.id}`}>{p.data.title}</a></h3>
+              <p class="frame__meta">{p.data.category}, {p.data.year}</p>
+              <p class="frame__summary">{p.data.summary}</p>
+              <a class="link" href={`/work/${p.id}`}>Open the project</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="reel" aria-labelledby="reel-title">
+      <div class="container reel__grid">
+        <div class="reel__player">
+          <video src="/video/aymave-perfume-reel.mp4" poster={poster.src} muted loop playsinline preload="none" data-autoplay width="720" height="1280"></video>
+          <button class="btn reel__sound" type="button" data-sound aria-pressed="false">Sound on</button>
+        </div>
+        <div class="reel__text">
+          <h2 id="reel-title" class="section-title">The Obsidian launch film</h2>
+          <p>A vertical film for the AYMAVÈ Nº01 launch, rendered in Blender and cut to music in Premiere Pro. Made for the phone screen, where most launches are seen first.</p>
+          <a class="link" href="/work/aymave-no01-obsidian">The full project</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" aria-labelledby="services-title">
+      <div class="container services__grid">
+        <h2 id="services-title" class="section-title">What I make</h2>
+        <ul class="services__list">
+          {services.map((s) => (
+            <li class="service">
+              <a href={s.href}>
+                <span class="service__name">{s.name}</span>
+                <span class="service__line">{s.line}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="about" class="about" aria-labelledby="about-title">
+      <div class="container about__grid">
+        <div class="about__portrait" data-slot="portrait" data-alt="Portrait of Ayush Madhvani">
+          <p class="about__slot-note" data-keep>Portrait coming soon</p>
+        </div>
+        <div class="about__text">
+          <h2 id="about-title" class="section-title">Light, material, composition</h2>
+          <p>I'm Ayush Madhvani, a 3D CGI artist in Mumbai. I studied Information Technology (B.Sc. Honours), and found my real work in how light falls on glass, metal and stone.</p>
+          <p>I build product stills and films in Blender and finish them in After Effects and Premiere Pro. My personal projects carry the name {site.studio}: each one is briefed, designed and shot as if a real brand were waiting for it.</p>
+          <ul class="tools" aria-label="Software">
+            {site.software.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <Contact />
+  </main>
+  <Footer />
+</Base>

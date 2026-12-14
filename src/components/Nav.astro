@@ -1,0 +1,15 @@
+---
+import { site } from '../lib/site';
+---
+<header class="nav">
+  <div class="container nav__row">
+    <a class="nav__mark" href="/" aria-label={`${site.name}, home`}>{site.name}</a>
+    <nav aria-label="Main">
+      <ul class="nav__links">
+        <li><a href="/#work">Work</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a class="nav__cta" href={`mailto:${site.email}`}>Email me</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>

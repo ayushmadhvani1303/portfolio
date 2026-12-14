@@ -1,0 +1,26 @@
+---
+import { site } from '../lib/site';
+---
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <h2 id="contact-title" class="section-title">Have a product to launch?</h2>
+    <a class="contact__email" href={`mailto:${site.email}`}>{site.email}</a>
+    <div class="contact__grid">
+      <ul class="contact__links">
+        <li><a class="btn btn--solid" href={`https://wa.me/${site.whatsapp}`} rel="noopener" target="_blank">Chat on WhatsApp</a></li>
+        <li><a class="btn" href={`https://instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram, @{site.instagram}</a></li>
+      </ul>
+      <form class="form" action="https://api.web3forms.com/submit" method="POST" data-form>
+        <input type="hidden" name="access_key" value="WEB3FORMS_KEY" />
+        <input type="hidden" name="subject" value="New message from ayushmadhvani.pages.dev" />
+        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" />
+        <label class="field"><span>Your name</span><input name="name" required autocomplete="name" /></label>
+        <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+        <label class="field field--wide"><span>About the project</span><textarea name="message" rows="4" required></textarea></label>
+        <button class="btn btn--solid" type="submit">Send message</button>
+        <p class="form__status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <p class="contact__where">{site.location}</p>
+  </div>
+</section>

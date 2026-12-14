@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import seal from '../assets/work/aymave-no01-obsidian/brand-seal.jpg';
+import { site } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container footer__grid">
+    <Image src={seal} alt="AYMAVE studio seal" width={160} class="footer__seal" loading="lazy" />
+    <div>
+      <p class="footer__name">{site.name}</p>
+      <p class="footer__meta">{site.title}, {site.location}</p>
+    </div>
+    <ul class="footer__links">
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li><a href={`https://instagram.com/${site.instagram}`} rel="me noopener" target="_blank">Instagram</a></li>
+      <li><a href={`https://wa.me/${site.whatsapp}`} rel="noopener" target="_blank">WhatsApp</a></li>
+    </ul>
+    <p class="footer__copy">© {year} {site.name}. All work is personal and made under the {site.studio} name.</p>
+  </div>
+</footer>

@@ -1,0 +1,64 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Contact from '../../components/Contact.astro';
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return work.map((p, i) => ({ params: { slug: p.id }, props: { p, next: work[(i + 1) % work.length] } }));
+}
+const { p, next } = Astro.props;
+const { Content } = await render(p);
+const og = await getImage({ src: p.data.cover, width: 1200, format: 'jpg' });
+const poster = p.data.video?.poster ? await getImage({ src: p.data.video.poster, width: 720, format: 'webp' }) : undefined;
+---
+<Base title={p.data.title} description={p.data.summary} image={og.src}>
+  <Nav />
+  <main id="main" class="case">
+    <header class="case__head container">
+      <a class="link case__back" href="/#work">All work</a>
+      <h1 class="case__title">{p.data.title}</h1>
+      <p class="case__summary">{p.data.summary}</p>
+    </header>
+    <div class="case__cover container">
+      <Image src={p.data.cover} alt={p.data.coverAlt} widths={[800, 1400, 2000]} sizes="(min-width: 100rem) 1472px, 100vw" loading="eager" fetchpriority="high" />
+    </div>
+    <section class="case__brief container" aria-label="About the project">
+      <dl class="facts">
+        <div><dt>Project</dt><dd>{p.data.client}</dd></div>
+        <div><dt>Category</dt><dd>{p.data.category}</dd></div>
+        <div><dt>Year</dt><dd>{p.data.year}</dd></div>
+        <div><dt>Software</dt><dd>{p.data.software.join(', ')}</dd></div>
+        <div><dt>Delivered</dt><dd>{p.data.deliverables.join(', ')}</dd></div>
+      </dl>
+      <div class="prose"><Content /></div>
+    </section>
+    {p.data.video && (
+      <section class="case__video container" aria-label="Film">
+        <figure class={p.data.video.vertical ? 'vid vid--vertical' : 'vid'}>
+          <video src={p.data.video.src} poster={poster?.src} muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>{p.data.video.caption}</figcaption>
+        </figure>
+      </section>
+    )}
+    <section class="gallery container" aria-label="Images">
+      {p.data.gallery.map((g) => (
+        <figure class={`shot shot--${g.size}`} data-reveal>
+          <Image src={g.src} alt={g.alt} widths={[600, 1000, 1600]} sizes={g.size === 'full' || g.size === 'wide' ? '(min-width: 60rem) 90vw, 100vw' : '(min-width: 60rem) 45vw, 100vw'} loading="lazy" />
+          <figcaption>{g.caption}</figcaption>
+        </figure>
+      ))}
+    </section>
+    <nav class="next container" aria-label="Next project">
+      <a href={`/work/${next.id}`}>
+        <span class="next__label">Next project</span>
+        <span class="next__title">{next.data.title}</span>
+      </a>
+    </nav>
+    <Contact />
+  </main>
+  <Footer />
+</Base>

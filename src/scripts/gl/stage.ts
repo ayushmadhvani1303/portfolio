@@ -128,7 +128,7 @@ export async function initStage(canvas: HTMLCanvasElement, onProgress: (p: numbe
     const side = portrait ? 0 : 0.6 * Math.cos(Math.PI * morph);
     const turn = Math.sin(t * 0.25) * 0.22 + s * Math.PI * 1.1;
     [...groups, particles.points].forEach((o, i) => {
-      o.position.set(side, Math.sin(t * 0.8) * 0.035 + (portrait ? 0.35 : 0.1), 0);
+      o.position.set(side, Math.sin(t * 0.8) * 0.035 + (portrait ? 0.35 : 0.1 + 0.25 * (1 - morph / 2) * Math.max(0, 1 - camera.aspect / 1.9)), 0);
       o.rotation.y = turn;
       if (i === groups.length) o.scale.setScalar(scale);
       else o.scale.setScalar((o.userData.base ??= o.scale.x) * scale);

@@ -63,6 +63,7 @@ export async function initStage(canvas: HTMLCanvasElement, onProgress: (p: numbe
     const meshes: THREE.Mesh[] = [];
     group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) meshes.push(m); });
     meshes.forEach((m) => {
+      if (i !== 0) { addDissolve(m.material as THREE.Material, u); return; }
       addDissolve(m.material as THREE.Material, u, { u: lensU, layer: 0 });
       const clay = new THREE.Mesh(m.geometry, clayMaterial());
       const wire = new THREE.Mesh(m.geometry, wireMaterial(0.07));
@@ -76,8 +77,10 @@ export async function initStage(canvas: HTMLCanvasElement, onProgress: (p: numbe
     return { group, u };
   });
 
-  const particles = makeParticles(groups, low ? 14000 : 36000);
-  scene.add(particles.points);
+  // Particles are only needed once the visitor scrolls: build them in the background.
+  let particles: Awaited<ReturnType<typeof makeParticles>> | null = null;
+  const whenIdle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 400));
+  whenIdle(() => { makeParticles(groups, low ? 14000 : 36000).then((p) => { particles = p; scene.add(p.points); }).catch((err) => console.warn('particles unavailable', err)); });
 
   const lensEl = document.querySelector<HTMLElement>('[data-lens]');
 
@@ -118,16 +121,22 @@ export async function initStage(canvas: HTMLCanvasElement, onProgress: (p: numbe
       p.u.uProgress.value = 1 - solid;
       p.group.visible = solid > 0.001;
     });
-    particles.uniforms.uMorph.value = morph;
-    particles.uniforms.uOpacity.value = 1 - solidMax * solidMax;
-    particles.uniforms.uTime.value = t;
-    particles.points.visible = particles.uniforms.uOpacity.value > 0.01;
+    if (particles) {
+      particles.uniforms.uMorph.value = morph;
+      particles.uniforms.uOpacity.value = 1 - solidMax * solidMax;
+      particles.uniforms.uTime.value = t;
+      particles.points.visible = particles.uniforms.uOpacity.value > 0.01;
+    } else {
+      // Not ready yet: keep the nearest solid model on screen instead of an empty stage.
+      const near = Math.round(morph);
+      products.forEach((p, i) => { if (i === near) { p.u.uProgress.value = 0; p.group.visible = true; } });
+    }
 
     const portrait = camera.aspect < 1;
     const scale = portrait ? Math.max(0.6, camera.aspect * 1.25) : 1;
     const side = portrait ? 0 : 0.6 * Math.cos(Math.PI * morph);
     const turn = Math.sin(t * 0.25) * 0.22 + s * Math.PI * 1.1;
-    [...groups, particles.points].forEach((o, i) => {
+    [...groups, ...(particles ? [particles.points] : [])].forEach((o, i) => {
       o.position.set(side, Math.sin(t * 0.8) * 0.035 + (portrait ? 0.35 : 0.1 + 0.25 * (1 - morph / 2) * Math.max(0, 1 - camera.aspect / 1.9)), 0);
       o.rotation.y = turn;
       if (i === groups.length) o.scale.setScalar(scale);

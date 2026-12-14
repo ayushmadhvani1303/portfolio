@@ -1,9 +1,8 @@
 import * as THREE from 'three';
-import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import { NOISE } from './dissolve';
 
 // GPU particle morph between Ayush's models.
-// Each model's surface is sampled once (area-weighted, per mesh), and the vertex shader
+// Each model's surface is sampled once in a Web Worker (area-weighted), and the vertex shader
 // moves every point from shape to shape with its own delay and a noise-driven drift,
 // so the product breaks apart and re-forms as the visitor scrolls.
 
@@ -16,54 +15,41 @@ const tint = (name: string) => {
   return new THREE.Color(0x8a7f72);
 };
 
-function triangleArea(geo: THREE.BufferGeometry, m: THREE.Matrix4) {
-  const pos = geo.attributes.position, idx = geo.index;
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  const count = idx ? idx.count : pos.count;
-  let area = 0;
-  for (let i = 0; i < count; i += 3) {
-    const i0 = idx ? idx.getX(i) : i, i1 = idx ? idx.getX(i + 1) : i + 1, i2 = idx ? idx.getX(i + 2) : i + 2;
-    a.fromBufferAttribute(pos, i0).applyMatrix4(m);
-    b.fromBufferAttribute(pos, i1).applyMatrix4(m);
-    c.fromBufferAttribute(pos, i2).applyMatrix4(m);
-    area += b.sub(a).cross(c.sub(a)).length() * 0.5;
-  }
-  return area;
-}
-
-// Samples `count` points over a model group, in the group's own space (its scale baked in).
-function sample(group: THREE.Group, count: number) {
+// Gathers each model's meshes (vertices, indices, matrix into the group's scaled space) for the sampler worker.
+function collect(group: THREE.Group) {
   group.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
   const scaleOnly = new THREE.Matrix4().makeScale(group.scale.x, group.scale.y, group.scale.z);
-  const meshes: { mesh: THREE.Mesh; m: THREE.Matrix4; area: number; color: THREE.Color }[] = [];
+  const out: { pos: Float32Array; index: Uint32Array | Uint16Array | null; m: number[]; color: [number, number, number] }[] = [];
   group.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || mesh.userData.lensLayer) return;
+    const attr = mesh.geometry.attributes.position;
+    const pos = new Float32Array(attr.count * 3);
+    for (let i = 0; i < attr.count; i++) { pos[i * 3] = attr.getX(i); pos[i * 3 + 1] = attr.getY(i); pos[i * 3 + 2] = attr.getZ(i); }
+    const idx = mesh.geometry.index;
+    const index = idx ? (idx.array as Uint16Array | Uint32Array).slice(0, idx.count) : null;
     const m = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld).premultiply(scaleOnly);
-    meshes.push({ mesh, m, area: triangleArea(mesh.geometry, m), color: tint(mesh.userData.matName ?? '') });
+    const c = tint(mesh.userData.matName ?? '');
+    out.push({ pos, index, m: m.elements.slice(), color: [c.r, c.g, c.b] });
   });
-  const total = meshes.reduce((s, x) => s + x.area, 0) || 1;
-  const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
-  const p = new THREE.Vector3();
-  let k = 0;
-  meshes.forEach((x, i) => {
-    const n = i === meshes.length - 1 ? count - k : Math.round((x.area / total) * count);
-    if (n <= 0) return;
-    const sampler = new MeshSurfaceSampler(new THREE.Mesh(x.mesh.geometry)).build();
-    for (let j = 0; j < n && k < count; j++, k++) {
-      sampler.sample(p);
-      p.applyMatrix4(x.m);
-      pos.set([p.x, p.y, p.z], k * 3);
-      col.set([x.color.r, x.color.g, x.color.b], k * 3);
-    }
-  });
-  return { pos, col };
+  return out;
 }
 
-export function makeParticles(groups: THREE.Group[], count: number) {
+// Runs the sampling in a Web Worker; resolves with one {pos, col} per model.
+function sampleAll(groups: THREE.Group[], count: number) {
+  const models = groups.map(collect);
+  const worker = new Worker(new URL('./sampler.worker.ts', import.meta.url), { type: 'module' });
+  return new Promise<{ pos: Float32Array; col: Float32Array }[]>((resolve, reject) => {
+    worker.onmessage = (e) => { resolve(e.data); worker.terminate(); };
+    worker.onerror = (e) => { reject(e); worker.terminate(); };
+    worker.postMessage({ models, count }, models.flat().flatMap((x) => [x.pos.buffer, ...(x.index ? [x.index.buffer] : [])]));
+  });
+}
+
+export async function makeParticles(groups: THREE.Group[], count: number) {
   const geo = new THREE.BufferGeometry();
-  const shapes = groups.map((g) => sample(g, count));
+  const shapes = await sampleAll(groups, count);
   geo.setAttribute('position', new THREE.BufferAttribute(shapes[0].pos, 3));
   shapes.forEach((s, i) => {
     geo.setAttribute(`aP${i}`, new THREE.BufferAttribute(s.pos, 3));

@@ -90,7 +90,7 @@ async function initHome() {
         onLeave: () => stage.pause(), onEnterBack: () => stage.resume() });
       chapters[0]?.classList.add('is-active');
       cleanups.push(() => { window.removeEventListener('pointermove', move); st1.kill(); st2.kill(); st3.kill(); stage.dispose(); document.documentElement.classList.remove('has-stage'); });
-    }).catch((err) => { console.warn('3D stage unavailable, showing renders instead', err); });
+    }).catch((err) => { console.warn('3D stage unavailable, showing renders instead', err); document.documentElement.classList.remove('gl'); ScrollTrigger.refresh(); });
   }
   const delay = await runLoader(stagePromise, (fn) => (onProgress = fn));
   initReveals(delay);

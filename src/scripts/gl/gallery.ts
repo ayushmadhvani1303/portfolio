@@ -65,9 +65,10 @@ export function initGallery(canvas: HTMLCanvasElement, imgs: HTMLImageElement[],
     const host = el.closest('a') ?? el;
     host.addEventListener('pointerenter', () => (item.target = 1));
     host.addEventListener('pointerleave', () => (item.target = 0));
-    host.addEventListener('pointermove', (e) => {
+    host.addEventListener('pointermove', (e: Event) => {
+      const pe = e as PointerEvent;
       const r = el.getBoundingClientRect();
-      mat.uniforms.uMouse.value.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+      mat.uniforms.uMouse.value.set((pe.clientX - r.left) / r.width, 1 - (pe.clientY - r.top) / r.height);
     });
     items.push(item);
   };

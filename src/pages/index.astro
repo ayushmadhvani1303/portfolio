@@ -7,19 +7,20 @@ import Footer from '../components/Footer.astro';
 import Contact from '../components/Contact.astro';
 import ReelPlayer from '../components/ReelPlayer.astro';
 import { site } from '../lib/site';
-import heroImg from '../assets/work/aymave-no01-obsidian/hero-front.jpg';
+import heroImg from '../assets/work/obsidian-01-sneaker/three-quarter.jpg';
+import bottleImg from '../assets/work/aymave-no01-obsidian/hero-front.jpg';
 import sneakerImg from '../assets/work/obsidian-01-sneaker/hero.jpg';
 import ringImg from '../assets/work/dune/reel-macro.jpg';
 import reelPoster from '../assets/work/aymave-no01-obsidian/low-angle.jpg';
 
 const work = (await getCollection('work')).filter((p) => p.data.featured).sort((a, b) => a.data.order - b.data.order);
 const hero = await getImage({ src: heroImg, width: 1400, format: 'webp', quality: 82 });
-const fallbacks = await Promise.all([heroImg, sneakerImg, ringImg].map((src) => getImage({ src, width: 1000, format: 'webp' })));
+const fallbacks = await Promise.all([sneakerImg, ringImg, bottleImg].map((src) => getImage({ src, width: 1000, format: 'webp' })));
 
 const chapters = [
-  { title: 'AYMAVÈ Nº01 Obsidian', kind: 'Fragrance', line: 'Smoked glass, a faceted cap and a thin gold collar.', href: '/work/aymave-no01-obsidian' },
-  { title: 'Obsidian 01', kind: 'Footwear', line: 'Brushed gold ribs over a matte knit upper.', href: '/work/obsidian-01-sneaker' },
+  { title: 'Obsidian 01', kind: 'Footwear, my own design', line: 'Brushed gold ribs over a matte knit upper.', href: '/work/obsidian-01-sneaker' },
   { title: 'Dune', kind: 'Jewellery', line: 'Wind-lined gold around a faceted stone.', href: '/work/dune' },
+  { title: 'AYMAVÈ Nº01 Obsidian', kind: 'Fragrance', line: 'Smoked glass, a faceted cap and a thin gold collar.', href: '/work/aymave-no01-obsidian' },
 ];
 const services = [
   { name: 'Product stills', line: 'Hero, angle and macro shots for launches, e-commerce and print.', href: '/work/aymave-no01-obsidian' },
@@ -35,11 +36,12 @@ const services = [
     <span class="loader__label">Lighting the studio</span>
   </div>
   <canvas class="stage" data-stage aria-hidden="true"></canvas>
+  <div class="lens" data-lens aria-hidden="true"><span class="lens__core"></span></div>
   <Nav />
   <main id="main">
     <section class="hero" aria-labelledby="hero-title" data-hero>
       <div class="hero__fallback" data-fallback>
-        <img src={hero.src} width="1400" height="1750" alt="AYMAVÈ Nº01 Obsidian perfume bottle, a 3D render by Ayush Madhvani" fetchpriority="high" decoding="async" />
+        <img src={hero.src} width="1400" height="1750" alt="Obsidian 01 sneaker in black and gold, a 3D render by Ayush Madhvani" fetchpriority="high" decoding="async" />
       </div>
       <div class="container hero__text">
         <h1 id="hero-title" class="hero__name" data-split>Ayush Madhvani</h1>
@@ -50,7 +52,7 @@ const services = [
             <a class="btn" href={`mailto:${site.email}`} data-magnetic>Email me</a>
           </div>
         </div>
-        <p class="hero__hint" data-fade aria-hidden="true">Move the cursor to light the bottle. Scroll to turn it.</p>
+        <p class="hero__hint" data-fade aria-hidden="true">Move over the sneaker to see the clay model and the wireframe under the render.</p>
       </div>
     </section>
 

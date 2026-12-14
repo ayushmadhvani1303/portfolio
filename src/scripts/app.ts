@@ -77,19 +77,23 @@ async function initHome() {
       document.documentElement.classList.add('has-stage');
       const hero = document.querySelector<HTMLElement>('[data-hero]')!;
       const story = document.querySelector<HTMLElement>('[data-story]')!;
-      const move = (e: PointerEvent) => stage.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
-      if (fine()) window.addEventListener('pointermove', move);
+      const move = (e: PointerEvent) => {
+        if (fine()) stage.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+        stage.lens(e.clientX, e.clientY);
+      };
+      window.addEventListener('pointermove', move, { passive: true });
+      window.addEventListener('pointerdown', move, { passive: true });
       const chapters = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
       const st1 = ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onUpdate: (s) => stage.setHero(s.progress) });
       const st2 = ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: (s) => {
         stage.setStory(s.progress);
-        const i = s.progress < 0.33 ? 0 : s.progress < 0.68 ? 1 : 2;
+        const i = s.progress < 0.25 ? 0 : s.progress < 0.71 ? 1 : 2;
         chapters.forEach((c, j) => c.classList.toggle('is-active', j === i));
       } });
       const st3 = ScrollTrigger.create({ trigger: story, start: 'bottom bottom', end: 'bottom top', onUpdate: (s) => { canvas.style.opacity = String(1 - s.progress); },
         onLeave: () => stage.pause(), onEnterBack: () => stage.resume() });
       chapters[0]?.classList.add('is-active');
-      cleanups.push(() => { window.removeEventListener('pointermove', move); st1.kill(); st2.kill(); st3.kill(); stage.dispose(); document.documentElement.classList.remove('has-stage'); });
+      cleanups.push(() => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', move); st1.kill(); st2.kill(); st3.kill(); stage.dispose(); document.documentElement.classList.remove('has-stage'); });
     }).catch((err) => { console.warn('3D stage unavailable, showing renders instead', err); document.documentElement.classList.remove('gl'); ScrollTrigger.refresh(); });
   }
   const delay = await runLoader(stagePromise, (fn) => (onProgress = fn));

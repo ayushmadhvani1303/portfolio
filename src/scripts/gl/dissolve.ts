@@ -29,9 +29,25 @@ float snoise(vec3 v){
   return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }`;
 
-export function addDissolve(material: THREE.Material, uniforms: DissolveUniforms) {
+export { NOISE };
+
+// The X-ray lens: a screen-space circle (uLens = x, y, radius in drawing-buffer pixels).
+// layer 0 = finished render, hidden inside the lens; 1 = clay, shown in the outer ring; 2 = wireframe, shown in the core.
+export type LensUniforms = { uLens: { value: THREE.Vector3 } };
+const LENS_TEST = [
+  'if (ld < uLens.z) discard;',
+  'if (ld > uLens.z || ld < uLens.z * 0.52) discard;',
+  'if (ld > uLens.z * 0.52) discard;',
+];
+
+export function addDissolve(material: THREE.Material, uniforms: DissolveUniforms, lens?: { u: LensUniforms; layer: 0 | 1 | 2 }) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
+    if (lens) {
+      Object.assign(shader.uniforms, lens.u);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('void main() {', `uniform vec3 uLens;\nvoid main() {\n  float ld = distance(gl_FragCoord.xy, uLens.xy);\n  ${LENS_TEST[lens.layer]}`);
+    }
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vDissolvePos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDissolvePos = position;');
@@ -44,6 +60,6 @@ export function addDissolve(material: THREE.Material, uniforms: DissolveUniforms
         float edge = 1.0 - smoothstep(0.0, 0.06, dn - cut);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, uEdge * 4.0, edge * step(0.001, uProgress));`);
   };
-  material.customProgramCacheKey = () => 'dissolve';
+  material.customProgramCacheKey = () => 'dissolve' + (lens ? `-lens${lens.layer}` : '');
   material.needsUpdate = true;
 }

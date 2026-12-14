@@ -18,5 +18,6 @@ export function webMaterial(name: string): THREE.Material {
   return new THREE.MeshStandardMaterial({ color: 0x777777, roughness: 0.6 });
 }
 
-export const clayMaterial = () => new THREE.MeshStandardMaterial({ color: 0xbdb6ab, roughness: 0.75, metalness: 0 });
-export const wireMaterial = () => new THREE.MeshBasicMaterial({ color: 0xd9b26f, wireframe: true, transparent: true, opacity: 0.55 });
+export const clayMaterial = () => new THREE.MeshStandardMaterial({ color: 0x9c968d, roughness: 0.75, metalness: 0 });
+// Additive and faint, so dense areas of the mesh glow like an X-ray and sparse areas read as clean lines.
+export const wireMaterial = (opacity = 0.55) => new THREE.MeshBasicMaterial({ color: opacity < 0.5 ? 0xb08a4e : 0xd9b26f, wireframe: true, transparent: true, opacity, blending: opacity < 0.5 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: opacity >= 0.5 });

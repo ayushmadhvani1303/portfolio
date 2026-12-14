@@ -45,6 +45,12 @@ html.gl .loader { display: flex; }
 html.gl .stage { display: block; }
 .is-home main, .is-home .footer { position: relative; z-index: 1; }
 
+/* The X-ray lens drawn over the 3D stage: an outer ring (clay inside it) and a core (wireframe) */
+.lens { position: fixed; left: 0; top: 0; width: 200px; height: 200px; translate: -50% -50%; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--color-accent) 70%, transparent); pointer-events: none; z-index: 1; opacity: 0; transition: opacity var(--dur-short) linear; display: none; }
+html.gl .lens { display: block; }
+.lens__core { position: absolute; inset: 24%; border-radius: 50%; border: 1px dashed color-mix(in oklab, var(--color-accent) 55%, transparent); }
+html.lens-on .cursor__ring { opacity: 0; }
+
 /* Hero */
 .hero { color: var(--color-ink); position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; isolation: isolate; }
 .hero__fallback { position: absolute; inset: 0; display: grid; place-items: start center; z-index: -1; background: var(--color-black); color: var(--color-ink); }

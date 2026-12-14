@@ -14,7 +14,7 @@ detailAlt: "Macro of the brushed gold ribs on the black upper"
 gallery:
   - { src: "../../assets/work/obsidian-01-sneaker/macro-ribs.jpg", alt: "Macro of the gold ribs", caption: "Macro, ribs", size: "tall" }
   - { src: "../../assets/work/obsidian-01-sneaker/side.jpg", alt: "Side view of the sneaker with its perforated sole", caption: "Side", size: "tall" }
-  - { src: "../../assets/work/obsidian-01-sneaker/hero.jpg", alt: "Hero view of the Obsidian 01", caption: "Hero", size: "wide" }
+  - { src: "../../assets/work/obsidian-01-sneaker/three-quarter.jpg", alt: "Three-quarter view of the whole sneaker on a dark studio floor", caption: "Three-quarter", size: "tall" }
 ---
 
 Obsidian 01 is my own sneaker design, made to test how far I could push materials on a single product.

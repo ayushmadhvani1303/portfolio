@@ -27,6 +27,7 @@ const work = defineCollection({
           size: z.enum(['full', 'wide', 'half', 'tall']).default('half'),
         })
       ),
+      model: z.string().optional(),
       video: z
         .object({ src: z.string(), poster: image().optional(), caption: z.string(), vertical: z.boolean().default(true) })
         .optional(),

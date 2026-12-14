@@ -6,6 +6,7 @@ order: 3
 summary: "A gold jewellery collection, a ring, a crescent pendant and earrings, staged on wind-cut sand for the campaign and on white for the catalogue."
 software: ["Blender (Cycles)", "Premiere Pro"]
 deliverables: ["Campaign film, 5 shots", "Catalogue stills on white", "Campaign stills"]
+model: "/models/ring.glb"
 cover: "../../assets/work/dune/reel-macro.jpg"
 coverAlt: "Macro of the Dune gold ring and its faceted stone on sand"
 detail: "../../assets/work/dune/reel-pendant.jpg"

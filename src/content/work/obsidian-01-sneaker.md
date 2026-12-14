@@ -6,6 +6,7 @@ order: 2
 summary: "A concept sneaker in black and gold: sculpted gold ribs over a matte upper and a perforated white sole, shot as close as the materials allow."
 software: ["Blender (Cycles)", "Photoshop"]
 deliverables: ["Product stills", "Macro detail set"]
+model: "/models/sneaker.glb"
 cover: "../../assets/work/obsidian-01-sneaker/hero.jpg"
 coverAlt: "Obsidian 01 sneaker, black upper with gold ribs and a perforated white sole"
 detail: "../../assets/work/obsidian-01-sneaker/macro-ribs.jpg"

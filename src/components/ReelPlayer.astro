@@ -1,0 +1,15 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: string; poster?: ImageMetadata; label: string; vertical?: boolean }
+const { src, poster, label, vertical = true } = Astro.props;
+const p = poster ? await getImage({ src: poster, width: 720, format: 'webp' }) : undefined;
+---
+<figure class={`player ${vertical ? 'player--vertical' : ''}`} data-player>
+  <video src={src} poster={p?.src} muted loop playsinline preload="none" aria-label={label}></video>
+  <div class="player__bar">
+    <button class="player__btn" type="button" data-play aria-label="Play">Play</button>
+    <div class="player__track" data-track role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="player__fill" data-fill></span></div>
+    <button class="player__btn" type="button" data-mute aria-pressed="false">Sound on</button>
+  </div>
+</figure>

@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import Contact from '../../components/Contact.astro';
+import ReelPlayer from '../../components/ReelPlayer.astro';
 
 export async function getStaticPaths() {
   const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -13,7 +14,6 @@ export async function getStaticPaths() {
 const { p, next } = Astro.props;
 const { Content } = await render(p);
 const og = await getImage({ src: p.data.cover, width: 1200, format: 'jpg' });
-const poster = p.data.video?.poster ? await getImage({ src: p.data.video.poster, width: 720, format: 'webp' }) : undefined;
 ---
 <Base title={p.data.title} description={p.data.summary} image={og.src}>
   <Nav />
@@ -24,7 +24,7 @@ const poster = p.data.video?.poster ? await getImage({ src: p.data.video.poster,
       <p class="case__summary">{p.data.summary}</p>
     </header>
     <div class="case__cover container">
-      <Image src={p.data.cover} alt={p.data.coverAlt} widths={[800, 1400, 2000]} sizes="(min-width: 100rem) 1472px, 100vw" loading="eager" fetchpriority="high" />
+      <Image src={p.data.cover} alt={p.data.coverAlt} widths={[800, 1400, 2000]} sizes="(min-width: 100rem) 1472px, 100vw" loading="eager" fetchpriority="high" transition:name={`cover-${p.id}`} />
     </div>
     <section class="case__brief container" aria-label="About the project">
       <dl class="facts">
@@ -36,12 +36,27 @@ const poster = p.data.video?.poster ? await getImage({ src: p.data.video.poster,
       </dl>
       <div class="prose"><Content /></div>
     </section>
+    {p.data.model && (
+      <section class="viewer container" aria-labelledby="viewer-title" data-viewer data-model={p.data.model}>
+        <div class="viewer__head">
+          <h2 id="viewer-title" class="section-title" data-split>The model, in real time</h2>
+          <p>The original Blender model, compressed for the web. Drag to turn it, then switch between the finished materials, clay and wireframe.</p>
+        </div>
+        <div class="viewer__stage">
+          <canvas aria-label={`Interactive 3D model of ${p.data.title}`} data-cursor="Drag"></canvas>
+          <p class="viewer__loading">Loading the model</p>
+        </div>
+        <div class="viewer__modes" role="group" aria-label="View mode">
+          <button class="btn" type="button" data-mode="final" aria-pressed="true">Final</button>
+          <button class="btn" type="button" data-mode="clay" aria-pressed="false">Clay</button>
+          <button class="btn" type="button" data-mode="wire" aria-pressed="false">Wireframe</button>
+        </div>
+      </section>
+    )}
     {p.data.video && (
       <section class="case__video container" aria-label="Film">
-        <figure class={p.data.video.vertical ? 'vid vid--vertical' : 'vid'}>
-          <video src={p.data.video.src} poster={poster?.src} muted loop playsinline preload="none" controls data-autoplay></video>
-          <figcaption>{p.data.video.caption}</figcaption>
-        </figure>
+        <ReelPlayer src={p.data.video.src} poster={p.data.video.poster} label={`${p.data.title}, ${p.data.video.caption}`} vertical={p.data.video.vertical} />
+        <p class="vid__caption">{p.data.video.caption}</p>
       </section>
     )}
     <section class="gallery container" aria-label="Images">
@@ -53,7 +68,7 @@ const poster = p.data.video?.poster ? await getImage({ src: p.data.video.poster,
       ))}
     </section>
     <nav class="next container" aria-label="Next project">
-      <a href={`/work/${next.id}`}>
+      <a href={`/work/${next.id}`} data-cursor="Next">
         <span class="next__label">Next project</span>
         <span class="next__title">{next.data.title}</span>
       </a>

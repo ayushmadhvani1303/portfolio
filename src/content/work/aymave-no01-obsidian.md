@@ -6,6 +6,7 @@ order: 1
 summary: "A fragrance launch for a house that does not exist yet: the bottle, the label, the brand marks and a vertical film, lit like a night-time studio shoot."
 software: ["Blender (Cycles)", "Premiere Pro", "Illustrator"]
 deliverables: ["8 product stills", "Vertical launch film", "Wordmark, monogram and seal"]
+model: "/models/bottle.glb"
 cover: "../../assets/work/aymave-no01-obsidian/hero-front.jpg"
 coverAlt: "AYMAVÈ Nº01 Obsidian perfume bottle on a black plinth, lit from above in a dark studio"
 detail: "../../assets/work/aymave-no01-obsidian/macro-label.jpg"

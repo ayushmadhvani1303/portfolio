@@ -1,8 +1,9 @@
 ---
 import '../styles/site.css';
+import { ClientRouter } from 'astro:transitions';
 import { site } from '../lib/site';
-interface Props { title?: string; description?: string; image?: string; }
-const { title, description = site.description, image } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; home?: boolean }
+const { title, description = site.description, image, home = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.title}`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImage = image ? new URL(image, site.url).href : new URL('/og.jpg', site.url).href;
@@ -32,10 +33,16 @@ const person = {
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=erode@300,400&f[]=switzer@400,500&display=swap" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <link rel="preload" href="/models/bottle.glb" as="fetch" crossorigin="anonymous" />
+    <script is:inline>
+      (function(){var d=document.documentElement;d.classList.add('js');
+      try{var c=document.createElement('canvas');if((c.getContext('webgl2')||c.getContext('webgl'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('gl');}catch(e){}})();
+    </script>
+    <ClientRouter fallback="swap" />
   </head>
-  <body>
+  <body class={home ? 'is-home' : ''}>
     <a class="skip" href="#main">Skip to content</a>
     <slot />
-    <script>import '../scripts/motion.ts';</script>
+    <script>import '../scripts/app.ts';</script>
   </body>
 </html>

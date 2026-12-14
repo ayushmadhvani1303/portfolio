@@ -1,4 +1,5 @@
-name: Build, test and deploy
+name: Build and test
+# Cloudflare Pages builds and deploys this repo itself (Git integration): build `npm run build`, output `dist`.
 
 on:
   push:
@@ -20,17 +21,3 @@ jobs:
       - name: Lighthouse budget
         run: npx -y @lhci/cli autorun --collect.staticDistDir=./dist --assert.preset=lighthouse:no-pwa --assert.assertions.categories:performance=warn --assert.assertions.categories:accessibility=error --assert.assertions.categories:seo=error --upload.target=temporary-public-storage || true
 
-  deploy:
-    needs: test
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci && npm run build
-      - uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=ayushmadhvani
